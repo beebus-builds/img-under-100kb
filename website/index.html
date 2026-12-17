@@ -56,7 +56,7 @@
       <div class="container hero-inner">
         <div class="hero-copy reveal">
           <span class="badge">
-            <span class="dot"></span> WordPress plugin · v1.1.0 · GPL-2.0
+            <span class="dot"></span> WordPress plugin · <a class="badge-link" href="#changelog">v1.1.0</a> · GPL-2.0
           </span>
           <h1>Make every image<br /><span class="grad">under 100&nbsp;KB.</span></h1>
           <p class="lead">
@@ -388,6 +388,55 @@
             <p class="install-note">Drop the folder into <code>wp-content/plugins/</code>, then run <code>wp iub compress</code>. Full steps in the <a href="https://github.com/beebus-builds/img-under-100kb" target="_blank" rel="noopener">README</a>.</p>
           </div>
         </div>
+
+        <div class="install-snippet reveal">
+          <div class="snippet-bar">
+            <span class="snippet-label">One-line install with WP-CLI</span>
+            <button type="button" class="copy-btn" data-copy="wp plugin install https://img-under-100kb.vercel.app/downloads/img-under-100kb.zip --activate">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre class="snippet-code"><code>wp plugin install https://img-under-100kb.vercel.app/downloads/img-under-100kb.zip --activate</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CHANGELOG ===================== -->
+    <section class="section section-alt" id="changelog">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="eyebrow">Changelog</span>
+          <h2>What's new</h2>
+          <p>Under 100KB follows semantic versioning. Full history lives in <a href="https://github.com/beebus-builds/img-under-100kb/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a>.</p>
+        </div>
+
+        <div class="changelog">
+          <article class="cl-entry reveal">
+            <div class="cl-meta">
+              <span class="cl-ver">v1.1.0</span>
+              <span class="cl-date">Dec 17, 2026</span>
+              <span class="cl-tag">Latest</span>
+            </div>
+            <ul>
+              <li>Compresses WordPress sub-sizes (thumbnail, medium, large) of every processed image.</li>
+              <li>New &ldquo;Compress thumbnails too&rdquo; setting, on by default.</li>
+              <li>Refactored engine dispatch and clearer &ldquo;still over the limit&rdquo; reporting.</li>
+            </ul>
+          </article>
+
+          <article class="cl-entry reveal">
+            <div class="cl-meta">
+              <span class="cl-ver">v1.0.0</span>
+              <span class="cl-date">Dec 17, 2026</span>
+            </div>
+            <ul>
+              <li>Initial release: scan the media library and compress in place with Imagick, GD, or TinyPNG.</li>
+              <li>Backups to <code>uploads/iub-backups/</code> with one-click restore.</li>
+              <li>Admin UI with live progress, settings page, and WP-CLI commands.</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -423,6 +472,7 @@
         <a href="#how">How it works</a>
         <a href="#noai">No AI. Just math.</a>
         <a href="#install">Install</a>
+        <a href="#changelog">Changelog</a>
         <a href="https://github.com/beebus-builds/img-under-100kb" target="_blank" rel="noopener">GitHub</a>
       </nav>
       <div class="footer-meta">

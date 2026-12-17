@@ -1,0 +1,55 @@
+name: Rebuild plugin zip
+
+# Keeps website/downloads/img-under-100kb.zip in sync with the plugin source.
+# Runs whenever a file that ships inside the plugin changes on main, then commits
+# the rebuilt zip back. That commit is a normal push, so Vercel redeploys the site
+# with the fresh download. The zip path itself is NOT in `paths`, so the bot's
+# commit never re-triggers this workflow (no loop).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "img-under-100kb.php"
+      - "includes/**"
+      - "assets/**"
+      - "uninstall.php"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build plugin zip
+        run: |
+          rm -rf build
+          rm -f website/downloads/img-under-100kb.zip
+          mkdir -p build/img-under-100kb
+          cp img-under-100kb.php uninstall.php README.md build/img-under-100kb/
+          cp -r includes assets build/img-under-100kb/
+          mkdir -p website/downloads
+          (cd build && zip -r -X ../website/downloads/img-under-100kb.zip img-under-100kb)
+          echo "--- built zip ---"
+          ls -la website/downloads/
+          unzip -l website/downloads/img-under-100kb.zip
+
+      - name: Commit updated zip
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/downloads/img-under-100kb.zip
+          if git diff --staged --quiet; then
+            echo "Zip unchanged — nothing to commit."
+          else
+            git commit -m "chore: rebuild plugin zip [skip ci]"
+            git push
+          fi

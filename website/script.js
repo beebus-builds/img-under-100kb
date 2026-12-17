@@ -25,6 +25,42 @@
     });
   }
 
+  /* ---------- Copy-to-clipboard buttons ---------- */
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      var label = btn.querySelector('span');
+      var original = label ? label.textContent : 'Copy';
+
+      function showCopied() {
+        if (label) label.textContent = 'Copied!';
+        btn.classList.add('copied');
+        window.setTimeout(function () {
+          if (label) label.textContent = original;
+          btn.classList.remove('copied');
+        }, 1800);
+      }
+
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showCopied(); } catch (e) { /* noop */ }
+        document.body.removeChild(ta);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  });
+
   /* ---------- Scroll reveal ---------- */
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
   if (reduceMotion || !('IntersectionObserver' in window)) {
