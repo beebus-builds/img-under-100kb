@@ -270,11 +270,14 @@
 					ok++;
 					saved += res.data.before - res.data.after;
 					item.size = res.data.after;
+					var subnote = res.data.subsizes
+						? ' +' + res.data.subsizes + ' sub-size' + ( res.data.subsizes > 1 ? 's' : '' )
+						: '';
 					if ( res.data.still_over ) {
 						stillOver++;
-						setStatus( item, 'warn', '✓ ' + fmt( res.data.after ) + ' — still over' );
+						setStatus( item, 'warn', '✓ ' + fmt( res.data.after ) + ' — still over' + subnote );
 					} else {
-						setStatus( item, 'ok', '✓ ' + fmt( res.data.after ) );
+						setStatus( item, 'ok', '✓ ' + fmt( res.data.after ) + subnote );
 					}
 					if ( item.el ) {
 						var sizeCell = item.el.querySelector( '.iub-size' );

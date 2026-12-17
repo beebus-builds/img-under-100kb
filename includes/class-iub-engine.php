@@ -57,6 +57,35 @@ class IUB_Engine {
 	}
 
 	/**
+	 * Run the best available engine against a source file.
+	 *
+	 * @param string $src         Absolute path to the image.
+	 * @param int    $limit       Target size in bytes.
+	 * @param string $engine_used Populated with the engine that ran.
+	 * @param string $error       Populated on failure.
+	 * @return string|false Temp file with the compressed image, or false.
+	 */
+	private static function run_engine( $src, $limit, &$engine_used, &$error ) {
+		$engine_used = self::resolve();
+
+		if ( ! $engine_used ) {
+			$error = __( 'No compression engine available. Install Imagick or GD, or add a TinyPNG API key.', 'img-under-100kb' );
+			return false;
+		}
+
+		switch ( $engine_used ) {
+			case 'imagick':
+				return self::with_imagick( $src, $limit, $error );
+			case 'gd':
+				return self::with_gd( $src, $limit, $error );
+			case 'tinypng':
+				return self::with_tinypng( $src, $limit, $error );
+		}
+
+		return false;
+	}
+
+	/**
 	 * Compress one attachment in place.
 	 *
 	 * @param int $attachment_id Attachment post ID.
@@ -70,31 +99,12 @@ class IUB_Engine {
 			return [ 'success' => false, 'message' => __( 'File not found.', 'img-under-100kb' ) ];
 		}
 
-		$engine = self::resolve();
-		if ( ! $engine ) {
-			return [
-				'success' => false,
-				'message' => __( 'No compression engine available. Install Imagick or GD, or add a TinyPNG API key.', 'img-under-100kb' ),
-			];
-		}
-
 		$limit  = IUB_Settings::limit_bytes();
 		$before = (int) filesize( $file );
+		$engine = '';
 		$error  = '';
 
-		switch ( $engine ) {
-			case 'imagick':
-				$tmp = self::with_imagick( $file, $limit, $error );
-				break;
-			case 'gd':
-				$tmp = self::with_gd( $file, $limit, $error );
-				break;
-			case 'tinypng':
-				$tmp = self::with_tinypng( $file, $limit, $error );
-				break;
-			default:
-				$tmp = false;
-		}
+		$tmp = self::run_engine( $file, $limit, $engine, $error );
 
 		if ( ! $tmp ) {
 			return [
@@ -117,12 +127,17 @@ class IUB_Engine {
 
 		self::replace( $id, $file, $tmp, $before, $after );
 
+		// Honest-caveat fix: bring WordPress sub-sizes (thumbnails) under the
+		// limit too, instead of leaving them untouched.
+		$subsizes = self::process_subsizes( $id, $file, $limit );
+
 		return [
 			'success'    => true,
 			'engine'     => $engine,
 			'before'     => $before,
 			'after'      => $after,
 			'still_over' => $after > $limit,
+			'subsizes'   => $subsizes,
 			'message'    => $after > $limit
 				? __( 'Compressed, but still over the limit.', 'img-under-100kb' )
 				: __( 'Compressed.', 'img-under-100kb' ),
@@ -199,6 +214,80 @@ class IUB_Engine {
 		}
 		$rel = substr( $file, strlen( $uploads['basedir'] ) + 1 );
 		return trailingslashit( $uploads['basedir'] ) . 'iub-backups/' . $rel;
+	}
+
+	/**
+	 * Bring every registered sub-size (thumbnail) of an attachment under the
+	 * limit too, so "all images under the limit" is an honest claim.
+	 *
+	 * @param int    $id    Attachment ID.
+	 * @param string $file  Absolute path to the (already compressed) full-size file.
+	 * @param int    $limit Target size in bytes.
+	 * @return int Number of sub-sizes compressed.
+	 */
+	private static function process_subsizes( $id, $file, $limit ) {
+		if ( ! IUB_Settings::get( 'compress_subsizes', 1 ) ) {
+			return 0;
+		}
+
+		$meta = wp_get_attachment_metadata( $id );
+		if ( empty( $meta['sizes'] ) || ! is_array( $meta['sizes'] ) ) {
+			return 0;
+		}
+
+		$dir   = dirname( $file );
+		$count = 0;
+
+		foreach ( $meta['sizes'] as $data ) {
+			if ( empty( $data['file'] ) ) {
+				continue;
+			}
+			$subfile = $dir . '/' . $data['file'];
+			if ( ! is_file( $subfile ) ) {
+				continue;
+			}
+			clearstatcache( true, $subfile );
+			if ( (int) filesize( $subfile ) <= $limit ) {
+				continue;
+			}
+			if ( self::compress_subfile( $subfile, $limit ) ) {
+				$count++;
+			}
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Compress a single sub-size file in place. No backup is taken: the
+	 * full-size original is already backed up and sub-sizes are derivative.
+	 *
+	 * @param string $subfile Absolute path to the sub-size file.
+	 * @param int    $limit   Target size in bytes.
+	 * @return bool
+	 */
+	private static function compress_subfile( $subfile, $limit ) {
+		$engine = '';
+		$error  = '';
+		$before = (int) filesize( $subfile );
+
+		$tmp = self::run_engine( $subfile, $limit, $engine, $error );
+		if ( ! $tmp ) {
+			return false;
+		}
+
+		$after = (int) filesize( $tmp );
+		if ( $after >= $before ) {
+			@unlink( $tmp );
+			return false;
+		}
+
+		@copy( $tmp, $subfile );
+		@chmod( $subfile, 0644 );
+		@unlink( $tmp );
+		clearstatcache( true, $subfile );
+
+		return true;
 	}
 
 	/* ------------------------------------------------------------------

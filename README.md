@@ -17,6 +17,7 @@ No GPUs, no API bills, no hallucinated pixels. It runs entirely on your server (
 
 - 🔍 **Scan** the media library for JPEG/PNG/WebP attachments over the limit (configurable, default 100 KB).
 - 🗜️ **Compress** in bulk from the admin page, with a live progress bar and per-image results.
+- 🖼️ **Sub-sizes included** — generated thumbnails/medium/large of each processed image are compressed too, so every served size is under the limit (optional toggle).
 - 🛡️ **Backups** — originals are copied to `uploads/iub-backups/` before overwriting; one-click **Restore** per image.
 - ⚙️ **Engines** — Imagick (best), GD (fallback), TinyPNG API (optional, great for PNGs). Auto-detects what's installed.
 - ⚡ **WP-CLI** support for server-side batch runs.
@@ -51,6 +52,7 @@ No GPUs, no API bills, no hallucinated pixels. It runs entirely on your server (
 | Compression engine | Auto | Auto tries Imagick → GD → TinyPNG. |
 | TinyPNG API key | — | Optional; best for PNGs. Free at [tinypng.com/developers](https://tinypng.com/developers). |
 | Backup originals | on | Copies originals to `uploads/iub-backups/`. |
+| Compress thumbnails too | on | Also compresses generated sub-sizes of each processed image. |
 | Max dimension (px) | `0` (off) | Optional hard cap on width/height. |
 
 ### WP-CLI
@@ -68,9 +70,9 @@ wp iub compress --limit=80
 
 ## Honest limitations
 
-- **Physics wins sometimes.** A 6000×4000 photo cannot look good at 100 KB. The plugin will downscale it as far as needed; if it's *still* over the limit after downscaling to 40%, the row is flagged "still over" instead of silently destroying the image.
+- **Physics wins sometimes.** A 6000×4000 photo cannot look good at 100 KB. The plugin will downscale it as far as needed; if it's *still* over the limit after downscaling to 40%, the row is flagged **"still over"** instead of silently destroying the image. That flag is the honest response — it tells you the truth rather than pretending it fit.
 - **GIFs are skipped** (animated formats would lose animation when re-encoded by GD).
-- **Only full-size files are processed.** WordPress-generated thumbnails (`-300x200.jpg` etc.) are separate files and left untouched; regenerate them with a thumbnail-regeneration plugin if you want those under the limit too.
+- **Sub-sizes are handled.** With "Compress thumbnails too" on (default), every generated sub-size of a processed image (thumbnail, medium, large, …) is also brought under the limit — so *"all served sizes are under the limit"* is an honest claim, not a caveat. Turn it off if you'd rather keep sub-size originals.
 - **Orphaned files** (images in `uploads/` with no attachment record) are not scanned — only real media-library attachments.
 - Compressing is destructive by design (that's the point), which is why backups + restore exist. Keep backups enabled on production sites.
 

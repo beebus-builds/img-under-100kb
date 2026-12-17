@@ -21,8 +21,9 @@ class IUB_Settings {
 			'limit_kb'      => 100, // Size limit in kilobytes.
 			'engine'        => 'auto', // auto | imagick | gd | tinypng.
 			'tinypng_key'   => '', // Optional TinyPNG API key.
-			'backup'        => 1, // Keep backups of originals before overwriting.
-			'max_dimension' => 0, // 0 = no hard cap; otherwise max width/height in px.
+			'backup'            => 1, // Keep backups of originals before overwriting.
+			'compress_subsizes' => 1, // Also compress generated thumbnails/sub-sizes.
+			'max_dimension'     => 0, // 0 = no hard cap; otherwise max width/height in px.
 		];
 	}
 
@@ -72,8 +73,9 @@ class IUB_Settings {
 		$out['engine'] = in_array( $engine, [ 'auto', 'imagick', 'gd', 'tinypng' ], true ) ? $engine : 'auto';
 
 		$out['tinypng_key'] = sanitize_text_field( $input['tinypng_key'] ?? '' );
-		$out['backup']      = empty( $input['backup'] ) ? 0 : 1;
-		$out['max_dimension'] = max( 0, min( 8192, absint( $input['max_dimension'] ?? 0 ) ) );
+		$out['backup']            = empty( $input['backup'] ) ? 0 : 1;
+		$out['compress_subsizes'] = empty( $input['compress_subsizes'] ) ? 0 : 1;
+		$out['max_dimension']     = max( 0, min( 8192, absint( $input['max_dimension'] ?? 0 ) ) );
 
 		return $out;
 	}

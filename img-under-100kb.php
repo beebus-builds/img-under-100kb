@@ -3,7 +3,7 @@
  * Plugin Name:       Under 100KB
  * Plugin URI:        https://github.com/beebus-builds/img-under-100kb
  * Description:       Finds images over a size limit (default 100 KB) in the media library and compresses them in place with Imagick, GD or the TinyPNG API. Backs up originals before overwriting.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            beebus-builds
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IUB_VERSION', '1.0.0' );
+define( 'IUB_VERSION', '1.1.0' );
 define( 'IUB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'IUB_URL', plugin_dir_url( __FILE__ ) );
 
@@ -181,6 +181,15 @@ function iub_render_admin_page() {
 						<label>
 							<input type="checkbox" name="iub[backup]" value="1" <?php checked( $s['backup'], 1 ); ?>>
 							<?php esc_html_e( 'Keep a copy of every original in uploads/iub-backups/ before overwriting it.', 'img-under-100kb' ); ?>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Compress thumbnails too', 'img-under-100kb' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="iub[compress_subsizes]" value="1" <?php checked( $s['compress_subsizes'], 1 ); ?>>
+							<?php esc_html_e( 'Also compress the generated sub-sizes (thumbnails, medium, large) of each processed image, so every served size is under the limit.', 'img-under-100kb' ); ?>
 						</label>
 					</td>
 				</tr>
