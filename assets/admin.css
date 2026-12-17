@@ -1,0 +1,75 @@
+.iub-toolbar {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 16px 0 8px;
+}
+
+.iub-progress {
+	height: 8px;
+	max-width: 480px;
+	margin: 8px 0;
+	background: #dcdcde;
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.iub-progress-bar {
+	height: 100%;
+	width: 0;
+	background: #2271b1;
+	border-radius: 4px;
+	transition: width 0.2s ease;
+}
+
+.iub-summary {
+	font-weight: 600;
+	min-height: 1.4em;
+}
+
+#iub-table img {
+	border-radius: 4px;
+	object-fit: cover;
+	background: #f0f0f1;
+}
+
+#iub-table .iub-title {
+	max-width: 320px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#iub-table .iub-col-thumb {
+	width: 48px;
+}
+
+.iub-status-cell .ok {
+	color: #007017;
+	font-weight: 600;
+}
+
+.iub-status-cell .warn {
+	color: #996800;
+	font-weight: 600;
+}
+
+.iub-status-cell .err {
+	color: #b32d2e;
+}
+
+.iub-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	margin-right: 6px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.iub-badge.on {
+	background: #d5f0d5;
+	color: #007017;
+}
